@@ -2,6 +2,9 @@
 from database import get_connection
 from access_control import has_permission, require_permission
 
+from test_support import ensure_test_accounts
+ensure_test_accounts()  # create test accounts on a fresh setup
+
 print("IT OFFICER PERMISSION TEST")
 print("=" * 45)
 

@@ -1,7 +1,13 @@
 
 import sqlite3
+import sys
 import time
-import msvcrt
+
+try:  # Windows: read keys one at a time
+    import msvcrt
+except ImportError:  # macOS / Linux
+    msvcrt = None
+    import select
 from getpass import getpass
 
 from database import (
@@ -11,6 +17,7 @@ from database import (
 )
 
 from auth import first_time_setup, authenticate_user
+from encryption import KEY_FILE, generate_key
 
 from mfa import (
     prepare_mfa_table,
@@ -80,6 +87,19 @@ def get_input_with_timeout(prompt, timeout_seconds):
 
     print(prompt, end="", flush=True)
 
+    if msvcrt is None:
+        # macOS / Linux: wait for a full line, up to the timeout.
+        ready, _, _ = select.select([sys.stdin], [], [], timeout_seconds)
+        if not ready:
+            print("\n\nSESSION EXPIRED")
+            print("You have been automatically logged out")
+            print("because of inactivity.")
+            return None
+        line = sys.stdin.readline()
+        if line == "":
+            raise EOFError
+        return line.rstrip("\r\n")
+
     characters = []
     last_activity = time.monotonic()
 
@@ -148,7 +168,18 @@ def prepare_application():
         user_count = result["total"]
 
     if user_count == 0:
+        # First run: create the encryption key before any patient
+        # data or MFA secret is stored.
+        if not KEY_FILE.exists():
+            generate_key()
         first_time_setup()
+
+    elif not KEY_FILE.exists():
+        print("\nERROR: The encryption key was not found at:")
+        print(KEY_FILE)
+        print("Encrypted patient data and MFA secrets cannot be read")
+        print("without it. Restore the key from its secure backup.")
+        sys.exit(1)
 
 
 # ==========================================

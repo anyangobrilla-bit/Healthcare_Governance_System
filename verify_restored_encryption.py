@@ -3,17 +3,15 @@ from pathlib import Path
 
 from encryption import ENCRYPTION_PREFIX, decrypt_value
 
-RESTORED_DB = (
-    Path(__file__).resolve().parent
-    / "backups"
-    / "restored_copies"
-    / "encrypted_restore_test.db"
-)
+from test_support import latest_restored_copy
+
+# Check the newest restored copy (run test_restore.py first to create one).
+RESTORED_DB = latest_restored_copy()
 
 print("RESTORED DATABASE ENCRYPTION TEST")
 print("-----------------------------------")
 
-if not RESTORED_DB.exists():
+if RESTORED_DB is None or not RESTORED_DB.exists():
     raise FileNotFoundError("Restored database was not found.")
 
 connection = sqlite3.connect(RESTORED_DB)

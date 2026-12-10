@@ -40,36 +40,46 @@ python -m pip install -r requirements.txt
 
 ## 5. Running the Application
 
-Open PowerShell in the project directory:
+Open a terminal in the project folder and start the application:
 
 ```powershell
-cd "$HOME\Desktop\Healthcare_Governance_System"
+python main.py
 ```
 
-Start the application using:
+On the first run the application:
 
-```powershell
-python .\main.py
-```
+1. Creates the SQLite database (`healthcare.db`).
+2. Creates the encryption key used for patient data and MFA secrets, stored outside the project folder so it is never copied into backups:
+   - Windows: `%USERPROFILE%\AppData\Local\Healthcare_Governance_System\fernet.key`
+   - macOS and Linux: `~/.healthcare_governance_system/fernet.key`
+   - Set the `HGS_KEY_DIR` environment variable to keep the key somewhere else, such as a secured drive.
+3. Asks you to create the first administrator account.
+4. Asks the administrator to enroll in MFA with an authenticator app (Google Authenticator, Microsoft Authenticator or similar).
 
-Follow the instructions displayed by the application.
+Other staff accounts can then be added from the administrator menu, or all four staff roles at once with `python staff_setup.py`.
+
+Keep a secure copy of the encryption key. Without it, encrypted patient fields and MFA secrets cannot be read, and the application stops with an error rather than creating a new key.
 
 ## 6. Running Security Tests
 
-The project includes standalone Python test scripts for checking authentication, MFA, patient privacy, encryption, role permissions, audit logging and backup controls.
-
-Run individual tests from the project directory. For example:
+Run every test and verification script with one command:
 
 ```powershell
-python .\test_password_hashing.py
-python .\test_mfa_security.py
-python .\test_patient_encryption.py
-python .\test_patient_privacy.py
-python .\test_admin_permissions.py
-python .\test_retention_rules.py
+python run_all_tests.py
 ```
 
-A successful test displays a PASS message.
+The runner prepares the database, the encryption key and the test accounts it needs (`healthadmin`, `doctor_test`, `nursetest`, `receptiontest`, `ittest` and an inactive account), so it also works on a fresh clone. It then runs all 35 scripts and prints PASS or FAIL for each, followed by a summary. Test accounts use random passwords and only fictional patient data.
+
+The backup tests use the newest backup in the `backups` folder and create one first if none exists.
+
+Individual tests can still be run on their own, for example:
+
+```powershell
+python test_password_hashing.py
+python test_mfa_security.py
+python test_patient_encryption.py
+python test_patient_privacy.py
+```
 
 ## 7. Project Structure
 

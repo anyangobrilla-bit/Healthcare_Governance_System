@@ -1,16 +1,25 @@
 
+import os
 from pathlib import Path
 
 from cryptography.fernet import Fernet, InvalidToken
 
 
 # Store the encryption key outside the project and database backups.
-KEY_DIRECTORY = (
-    Path.home()
-    / "AppData"
-    / "Local"
-    / "Healthcare_Governance_System"
-)
+# Windows: %USERPROFILE%\AppData\Local\Healthcare_Governance_System
+# macOS / Linux: ~/.healthcare_governance_system
+# HGS_KEY_DIR can point somewhere else (for example a secured drive).
+if os.environ.get("HGS_KEY_DIR"):
+    KEY_DIRECTORY = Path(os.environ["HGS_KEY_DIR"])
+elif os.name == "nt":
+    KEY_DIRECTORY = (
+        Path.home()
+        / "AppData"
+        / "Local"
+        / "Healthcare_Governance_System"
+    )
+else:
+    KEY_DIRECTORY = Path.home() / ".healthcare_governance_system"
 
 KEY_FILE = KEY_DIRECTORY / "fernet.key"
 

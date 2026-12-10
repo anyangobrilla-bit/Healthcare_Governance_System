@@ -1,7 +1,14 @@
 
+from auth import authenticate_user
 from database import get_connection
+from test_support import ensure_test_accounts
 
 username = "inactive_security_test"
+
+# Make sure the inactive test account exists, then try to log in with it
+# so there is a blocked-login audit record to verify.
+ensure_test_accounts()
+authenticate_user(username, "any-password-123")
 
 print("INACTIVE LOGIN AUDIT VERIFICATION")
 print("=" * 45)

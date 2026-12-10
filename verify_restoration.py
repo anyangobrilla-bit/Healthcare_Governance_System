@@ -1,8 +1,18 @@
 import sqlite3
+import sys
+from pathlib import Path
+
+from test_support import latest_restored_copy
+
+# Compare the live database with the newest restored copy
+# (run test_restore.py first to create one).
+restored = latest_restored_copy()
+if restored is None:
+    sys.exit("No restored copy found. Run test_restore.py first.")
 
 files = [
-    "healthcare.db",
-    "backups/restored_copies/admin_restore_test_2026.db"
+    Path(__file__).resolve().parent / "healthcare.db",
+    restored
 ]
 
 for file in files:

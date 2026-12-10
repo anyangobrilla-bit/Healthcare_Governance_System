@@ -1,6 +1,9 @@
 from database import get_connection
 from risk_management import list_risks
 
+from test_support import ensure_test_accounts
+ensure_test_accounts()  # create test accounts on a fresh setup
+
 print("NURSE AND RECEPTIONIST RISK PERMISSION TEST")
 print("--------------------------------------------")
 

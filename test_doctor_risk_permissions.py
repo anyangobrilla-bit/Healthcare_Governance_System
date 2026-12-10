@@ -5,6 +5,9 @@ from risk_management import (
     update_risk_status
 )
 
+from test_support import ensure_test_accounts
+ensure_test_accounts()  # create test accounts on a fresh setup
+
 print("DOCTOR RISK MANAGEMENT PERMISSION TEST")
 print("---------------------------------------")
 
